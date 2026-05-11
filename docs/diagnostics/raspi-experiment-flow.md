@@ -101,6 +101,118 @@ Exemplos:
   `map -> base_link`.
 
 
+## Publicacao de `/cmd_vel` em testes curtos
+
+Para testes reais de motor, especialmente pulsos curtos no chao, nao usar
+`timeout <poucos segundos> ros2 topic pub ...` como unica forma de comando. O
+CLI do ROS 2 pode gastar parte relevante da janela inicializando o processo e
+fazendo discovery DDS; em janelas curtas, isso pode encerrar o publisher antes
+de qualquer mensagem util chegar ao `talus_base_bridge`. O sintoma observado e
+um bundle com marcadores de fase, mas log de `/cmd_vel` vazio, ticks sem mudanca
+e nenhum movimento fisico.
+
+Para pulsos de motor com duracao curta ou quando a direcao do robo precisa ser
+observada visualmente, usar um runner persistente em `rclpy` que:
+
+- cria uma unica vez o publisher de `/cmd_vel`;
+- espera o grafo estabilizar antes do primeiro pulso;
+- publica zero por alguns ciclos antes e depois de cada fase;
+- registra em CSV ou log os segmentos executados, `/cmd_vel` pretendido e ticks
+  observados;
+- envia zero explicito no `finally`/cleanup.
+
+Ao consumir `/rtabmap/odom` no runner, tratar `pose.covariance` como sequencia e
+acessar indices diretamente. Nao usar a covariancia como booleano em Python
+(`if msg.pose.covariance`), pois em ROS 2 Jazzy isso pode abortar o runner com
+`ValueError: The truth value of an array with more than one element is ambiguous`
+e transformar um teste de movimento em uma rodada estacionaria/incompleta.
+
+Se for necessario usar `ros2 topic pub` manualmente, manter o publisher vivo por
+tempo suficiente para discovery e confirmar no proprio bundle que `/cmd_vel` teve
+mensagens nao vazias. Um teste com log de `/cmd_vel` vazio deve ser classificado
+como inconclusivo, nao como falha mecanica, falha de firmware ou ausencia real de
+movimento.
+
+### Baterias de encoder no chao
+
+Para caracterizar confiabilidade dos encoders/Hall no chao sem transformar os
+ticks em odometria oficial, usar baterias com runner persistente `rclpy` e
+segmentos bem marcados. O runner deve registrar `04-timeseries.csv` com tempo
+relativo, segmento, comando pretendido, `/wheel/left_ticks` e
+`/wheel/right_ticks`, alem de um `90-analysis.txt` com deltas por segmento.
+
+Estado observado em 2026-05-11: o sinal visual de translacao esta invertido no
+conjunto atual; `linear.x > 0` fez o robo dar re, e `linear.x < 0` deve ser
+tratado operacionalmente como frente visual ate correcao posterior de firmware,
+bridge ou montagem. Portanto, em baterias de encoder antes dessa correcao:
+
+- frente visual: usar `linear.x` negativo;
+- re visual: usar `linear.x` positivo;
+- alternar frente/re com duracoes parecidas para manter o robo perto do ponto de
+  partida;
+- aumentar duracao/velocidade quando o objetivo for acumular ticks, mas manter
+  zero explicito entre fases e ao final;
+- classificar `ENC` apenas como evidencia de saude relativa dos sensores, nao
+  como fonte de odometria para VO/RTAB-Map.
+
+
+
+## Execucao por orquestrador com baixo uso de contexto
+
+Baterias reais de testes podem facilmente estourar o contexto do agente se o
+orquestrador trouxer logs brutos, summaries inteiros ou bancos RTAB-Map para o
+chat. O padrao recomendado e tratar o chat como **controle e decisao**, nao como
+transporte de log. Artefatos completos ficam em disco; o agente so deve inserir
+no contexto tabelas resumidas, erros principais e decisoes.
+
+Fluxo recomendado para o `orchestrator`:
+
+1. Antes da bateria, carregar contexto por resumo: `tcc-context` ou leitura dos
+   relatorios recentes, evitando `read` de muitos `99-summary.txt` completos.
+2. Criar/atualizar `todowrite` com fases pequenas: preparar script, rodar
+   bateria, sincronizar artefatos, consolidar tabela, documentar conclusoes,
+   verificar sync/cleanup. O todo e a ancora de retomada apos compaction.
+3. Gerar no `raspi` um runner unico para a bateria, com nomes `vNN`, parametros
+   e criterios embutidos. O runner deve escrever logs completos no bundle e
+   imprimir no stdout somente marcadores curtos: `START vNN`, `DONE vNN`,
+   `FAIL vNN <motivo-curto>` e caminho final do bundle.
+4. Rodar baterias longas via `pty_spawn` com `notifyOnExit=true`, nunca por
+   `bash` normal com stdout longo. Durante a execucao, nao fazer polling
+   frequente: aguardar `<pty_exited>` ou ler `pty_read` apenas quando houver
+   falha ou necessidade explicita de progresso.
+5. Enquanto a bateria roda, delegar tarefas que nao dependem do output bruto:
+   `doc-writer` para revisar estrutura do relatorio, `tcc-context` para comparar
+   protocolo/criterios, `explore` para localizar entrypoints. Subagentes devem
+   retornar decisoes e paths, nao logs completos.
+6. Depois do `<pty_exited>`, usar `pty_read` com limite pequeno para confirmar
+   `BATCH_DONE` e caminho dos artefatos. Se o stdout tiver muitas linhas, ler
+   apenas o final ou procurar padroes de erro.
+7. Sincronizar `raspi -> talus` com `rsync -a` e verificar com
+   `rsync -ani --delete`. A verificacao deve ser vazia antes de documentar
+   conclusoes.
+8. Consolidar resultados com script local que leia os bundles e imprima uma
+   tabela curta: `run`, `status`, `db_size`, `nodes`, `odom_ok`, `tf_ok`,
+   `erro_principal`, `decisao`. Se precisar de detalhe, abrir um arquivo/trecho
+   especifico, nao todos os summaries.
+9. Atualizar relatorio com conclusoes e links/paths dos artefatos, nao colar
+   logs brutos. Logs grandes permanecem em `artifacts/testlogs/...`.
+10. Antes de responder ao Felipe, rodar verificacoes curtas: sync vazio, cleanup
+    ROS, `git diff --stat`/status e existencia dos bundles esperados.
+
+Anti-padroes que causaram compactacoes prematuras em 2026-05-11:
+
+- ler cinco ou mais `99-summary.txt` completos no mesmo turno;
+- usar `grep`/`bash` que retorna dezenas de milhares de caracteres;
+- fazer `webfetch` de codigo-fonte grande no meio de uma sessao de experimento;
+- deixar o agente reanalisar todos os logs brutos antes de fechar uma resposta;
+- misturar execucao de bateria, reanalise profunda e documentacao no mesmo
+  turno sem checkpoints.
+
+Quando uma analise profunda for necessaria, abrir uma fase separada depois da
+bateria, preferencialmente com subagente `tcc-context`/`explore` e contexto
+curado. O orquestrador deve preservar no chat apenas a decisao operacional:
+qual hipotese foi testada, qual run confirmou/refutou, e qual proximo passo.
+
 ## Sincronizacao obrigatoria de artefatos
 
 `artifacts/` e ignorado pelo Git. Portanto, depois de qualquer rodada real no
