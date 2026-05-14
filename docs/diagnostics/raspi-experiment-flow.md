@@ -100,6 +100,26 @@ Exemplos:
   continuo de `/rtabmap/odom`, `odom -> base_link`, `map -> odom` e
   `map -> base_link`.
 
+## Checkpoint operacional 2026-05-14
+
+- A frente VO/RTAB-Map ja produz DBs uteis em micro-movimentos curtos, mas ainda
+  deve ser descrita como mapeamento preliminar/VO curta, nao como SLAM robusto ou
+  navegacao autonoma.
+- Baseline atual para novas baterias curtas: luz ligada, topicos raw locais
+  (`/image_raw`, `/depth/image_raw`, `/camera_info`, `/imu/data`),
+  `approx_sync_max_interval:=0.025`, `wait_imu_to_init:=true`, wheel odom fora e
+  movimentos com pausas/zero final.
+- O heading inicial do RTAB-Map com `wait_imu_to_init=true` vem da IMU sem
+  magnetometro e pode ser arbitrario; para analisar drift, medir a partir da
+  primeira amostra real de `/rtabmap/odom`.
+- A calibracao de deadband no chao indicou `linear.x=-0.24` como comando curto
+  recomendado para avanco visual; `linear.x=-0.28` deve ser reservado para caminho
+  livre. No conjunto atual, frente visual usa `linear.x < 0`.
+- Giros puros longos devem ser tratados como setup/stress, nao como evidencia
+  principal de mapa. Se houver colisao, contato com obstaculo ou intervencao
+  manual, escrever uma observacao no bundle e excluir o run da leitura de
+  qualidade de SLAM; foi o caso de `raspi-v160`.
+
 
 ## Publicacao de `/cmd_vel` em testes curtos
 

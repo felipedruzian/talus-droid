@@ -37,7 +37,7 @@ No Raspberry Pi com **Ubuntu Server 24.04 LTS** e **ROS 2 Jazzy**, foi validado 
   - LED
 - `kinect_ros2_node` também executando e publicando tópicos unificados
 
-Nota de checkpoint 2026-05-10: a frente `kinect-validation` foi encerrada como bloqueio principal apos corrigir o GND incorreto entre Arduino/Raspberry Pi. As hipoteses USB/libfreenect/VL805/xHCI ficaram rebaixadas sem nova evidencia. RGB-D simultaneo, TF estatico, IMU e VO curta no chao foram destravados; a odometria de rodas continua fora do pipeline porque o Hall/encoder esquerdo esta incompleto.
+Nota de checkpoint 2026-05-14: a frente `kinect-validation` foi encerrada como bloqueio principal apos corrigir o GND incorreto entre Arduino/Raspberry Pi. As hipoteses USB/libfreenect/VL805/xHCI ficaram rebaixadas sem nova evidencia. RGB-D simultaneo, TF estatico, IMU e VO curta no chao foram destravados. O baseline operacional atual para micro-mapeamento usa luz ligada, topicos raw no `raspi`, `approx_sync_max_interval:=0.025`, `wait_imu_to_init:=true`, wheel odom fora e avancos curtos com `linear.x=-0.24`.
 
 ## Hardware usado
 

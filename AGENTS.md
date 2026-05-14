@@ -43,7 +43,15 @@ Talus-Droid e a base pratica do TCC para um robo de servico/domestico com:
 - checkpoint 2026-05-10: `kinect-validation` foi encerrada como bloqueio principal apos corrigir GND incorreto entre Arduino/Raspberry Pi; hipoteses USB/libfreenect/VL805 foram rebaixadas sem nova evidencia
 - RGB-D simultaneo, TF estatico da camera/IMU e VO curta no chao foram destravados; v73 validou `/rtabmap/odom` e `odom -> base_link` com `approx_sync_max_interval:=0.05`
 - Hall/encoder esquerdo esta incompleto; `ENC`/wheel odom nao deve alimentar VO ate manutencao posterior
-- motores podem ser usados como atuadores open-loop via `/cmd_vel`; IMU esta usavel
+- VO/RTAB-Map no chao evoluiu para baseline de micro-mapeamento com luz ligada,
+  topicos raw locais, `approx_sync_max_interval:=0.025`, `wait_imu_to_init:=true`
+  e wheel odom fora do pipeline; v157/v158 validaram avanco real com DB util apos
+  calibrar deadband de motor
+- motores podem ser usados como atuadores open-loop via `/cmd_vel`; frente visual
+  no conjunto atual usa `linear.x < 0`; `linear.x=-0.24` e o comando curto
+  recomendado para VO no chao, e `linear.x=-0.28` fica reservado para caminho livre
+- o yaw inicial do RTAB-Map com `wait_imu_to_init=true` e heading arbitrario da IMU
+  sem magnetometro; medir drift depois da primeira amostra real de `/rtabmap/odom`
 - `rqt`/`rqt_image_view` funcionam melhor que RViz para imagem remota; RViz/Foxglove/PlotJuggler devem rodar no notebook/`aiquitude` quando necessarios
 
 ## Cuidados atuais
@@ -60,22 +68,29 @@ Talus-Droid e a base pratica do TCC para um robo de servico/domestico com:
 - o fork `KinectV1-Ros2` ja usa `image_transport`
 - os transportes comprimidos foram recuperados via plugins ROS, nao via codigo customizado no fork
 - o RViz nao e o cliente preferido para imagem comprimida remota; usar `rqt` para imagem e RViz para 3D, `TF` e mapa
-- para VO/RTAB-Map no chao, usar topicos raw locais no `raspi` e considerar `approx_sync_max_interval:=0.05` como baseline inicial a confirmar
+- para VO/RTAB-Map no chao, usar topicos raw locais no `raspi`; baseline atual de
+  micro-mapeamento e `approx_sync_max_interval:=0.025` com luz ligada e
+  `wait_imu_to_init:=true`
 
 ### RTAB-Map
 
 - o pipeline em teste deve usar topicos raw locais no `raspi`: `/image_raw`, `/depth/image_raw`, `/camera_info`, `/imu/data`
 - nao tratar `/image_raw/compressed` e `/depth/image_raw/zstd` como entrada oficial do RTAB-Map nesta fase
 - houve experimento preliminar com esses transportes que gerou warnings de sincronizacao e spam de `VWDictionary.cpp::addWordRef()`
-- proxima frente deve consolidar continuidade de `/rtabmap/odom`, `odom -> base_link`, `map -> odom` e `map -> base_link`
+- a frente atual tem DBs uteis em micro-movimentos; ainda nao chamar de SLAM
+  robusto/navegacao autonoma. Consolidar continuidade de `/rtabmap/odom`,
+  `odom -> base_link`, `map -> odom` e `map -> base_link` em trajetorias curtas
 
 ## Prioridades do momento
 
-1. consolidar VO/RTAB-Map no chao com `approx_sync_max_interval:=0.05` e monitor continuo de TF/odom
-2. validar movimento perceptivel por `/cmd_vel` open-loop com pulsos mais fortes/longos e parada explicita
+1. documentar conclusoes duraveis das baterias v121-v160 e usar v157/v158 como
+   principais candidatos de micro-mapeamento com motores ajustados
+2. consolidar VO/RTAB-Map no chao com `approx_sync_max_interval:=0.025`, luz
+   ligada, `wait_imu_to_init:=true`, `linear.x=-0.24` e monitor continuo de TF/odom
 3. manter wheel odom fora do pipeline ate corrigir Hall/encoder esquerdo
 4. sincronizar artefatos `raspi -> talus` com `rsync` ao fim de toda rodada e verificar com `rsync -ani --delete`
-5. documentar apenas conclusoes duraveis, evitando duplicar logs brutos nos relatorios
+5. evitar giros puros longos como evidencia principal; v160 foi invalidado por
+   contato com sofa/intervencao manual e deve ser tratado como run contaminado
 
 
 ## Artefatos, remotos e worktrees

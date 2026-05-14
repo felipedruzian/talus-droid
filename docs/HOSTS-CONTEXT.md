@@ -99,7 +99,7 @@ Pacotes confirmados no overlay do `raspi`:
 
 Nota de checkpoint em 2026-05-02: essas validacoes continuam registradas como baseline historico, mas a frente voltou temporariamente para a camada Kinect porque RGB-D simultaneo ficou instavel. A matriz Kinect-only (`raspi-v17-kinect-method-matrix`) mostrou depth OK e RGB/video falhando abaixo ou antes do VO, inclusive com perda no `libfreenect`.
 
-Checkpoint em 2026-05-10: a frente `kinect-validation` foi encerrada como bloqueio principal apos corrigir o jumper de GND que estava no pino fisico `10` (`GPIO15/RXD0`) em vez de GND real. As hipoteses USB/libfreenect/VL805/xHCI ficam rebaixadas sem nova evidencia. RGB-D simultaneo, TF estatico, IMU e VO curta no chao foram destravados; ver `docs/reports/2026-04-27-kinect-validation.md` e `docs/reports/2026-05-10-vo-floor-validation.md`.
+Checkpoint em 2026-05-14: a frente `kinect-validation` foi encerrada como bloqueio principal apos corrigir o jumper de GND que estava no pino fisico `10` (`GPIO15/RXD0`) em vez de GND real. As hipoteses USB/libfreenect/VL805/xHCI ficam rebaixadas sem nova evidencia. RGB-D simultaneo, TF estatico, IMU e VO curta no chao foram destravados. O baseline atual de micro-mapeamento usa luz ligada, topicos raw locais, `approx_sync_max_interval:=0.025`, `wait_imu_to_init:=true`, wheel odom fora e avancos curtos com `linear.x=-0.24`; ver `docs/reports/2026-04-27-kinect-validation.md`, `docs/reports/2026-05-10-motor-validation.md` e `docs/reports/2026-05-10-vo-floor-validation.md`.
 
 ## Transporte de imagem
 
@@ -166,6 +166,12 @@ Checkpoint em 2026-05-10: a frente `kinect-validation` foi encerrada como bloque
 - a matriz Kinect-only `raspi-v17-kinect-method-matrix` permanece como historico diagnostico, mas nao representa mais a causa operacional dominante apos a correcao do GND
 - o perfil `slam` nao deve ser tratado como bringup completo sozinho; a referencia operacional atual e subir `floor_test` e depois `slam`
 - o `odom_test` sem `rgbd_sync` ficou mais estavel que a variante com `rgbd_sync=true` nos testes preliminares
+- nos testes de chao mais recentes, o baseline de VO/RTAB-Map migrou de
+  `approx_sync_max_interval:=0.03` para `0.025` com luz ligada e
+  `wait_imu_to_init:=true`; o heading inicial da IMU nao e heading absoluto
+- os melhores candidatos recentes para micro-mapeamento com motores ajustados sao
+  os runs `v157` e `v158`; `v160` deve ser tratado como contaminado por contato
+  com sofa/intervencao manual
 - houve teste preliminar com inscricoes em `/image_raw/compressed` e `/depth/image_raw/zstd`
 - nesse experimento apareceram:
   - warnings de `Did not receive data since 5 seconds`
