@@ -52,6 +52,10 @@ Talus-Droid e a base pratica do TCC para um robo de servico/domestico com:
   recomendado para VO no chao, e `linear.x=-0.28` fica reservado para caminho livre
 - o yaw inicial do RTAB-Map com `wait_imu_to_init=true` e heading arbitrario da IMU
   sem magnetometro; medir drift depois da primeira amostra real de `/rtabmap/odom`
+- checkpoint 2026-05-21: v166 confirmou VO/RTAB-Map estavel parado; v167/v168
+  mostraram avanco curto util mas intermitente; v172 confirmou `linear.x=-0.24`
+  como microdeslocamento motor-only quase simetrico; v175 indicou
+  `angular.z=3.0` por ~0.7 s como baseline curto de giro parado
 - `rqt`/`rqt_image_view` funcionam melhor que RViz para imagem remota; RViz/Foxglove/PlotJuggler devem rodar no notebook/`aiquitude` quando necessarios
 
 ## Cuidados atuais
@@ -89,7 +93,9 @@ Talus-Droid e a base pratica do TCC para um robo de servico/domestico com:
    ligada, `wait_imu_to_init:=true`, `linear.x=-0.24` e monitor continuo de TF/odom
 3. manter wheel odom fora do pipeline ate corrigir Hall/encoder esquerdo
 4. sincronizar artefatos `raspi -> talus` com `rsync` ao fim de toda rodada e verificar com `rsync -ani --delete`
-5. evitar giros puros longos como evidencia principal; v160 foi invalidado por
+5. usar prewarm/retry do Kinect antes de contar o primeiro run de uma bateria
+   longa como evidencia, pois v161 falhou na primeira abertura apos longo idle
+6. evitar giros puros longos como evidencia principal; v160 foi invalidado por
    contato com sofa/intervencao manual e deve ser tratado como run contaminado
 
 

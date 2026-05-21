@@ -77,6 +77,7 @@ Relatorios recentes desta frente:
 - [2026-04-27-kinect-validation.md](/home/felip/repos/talus-droid/docs/reports/2026-04-27-kinect-validation.md)
 - [2026-05-10-motor-validation.md](/home/felip/repos/talus-droid/docs/reports/2026-05-10-motor-validation.md)
 - [2026-05-10-vo-floor-validation.md](/home/felip/repos/talus-droid/docs/reports/2026-05-10-vo-floor-validation.md)
+- [2026-05-21-odom-visual-openloop-validation.md](/home/felip/repos/talus-droid/docs/reports/2026-05-21-odom-visual-openloop-validation.md)
 
 Trilha viva da frente atual:
 

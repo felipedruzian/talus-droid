@@ -120,6 +120,27 @@ Exemplos:
   manual, escrever uma observacao no bundle e excluir o run da leitura de
   qualidade de SLAM; foi o caso de `raspi-v160`.
 
+## Checkpoint operacional 2026-05-21
+
+- A bateria `2026-05-21-odom-visual-openloop-validation` confirmou que a VO
+  RGB-D/RTAB-Map nao deriva de forma relevante com o robo parado depois da
+  inicializacao: `raspi-v166` teve `map_base_yaw_delta=-0.031°`, translacao
+  praticamente nula e `registration_failed=0`.
+- Avancos curtos com `linear.x=-0.24` continuam sendo o baseline de movimento
+  mais util, mas a VO em movimento e intermitente: `raspi-v167` e `raspi-v168`
+  registraram DBs uteis, enquanto `raspi-v171` atualizou tarde e teve qualidade
+  visual baixa.
+- Para motor-only, `linear.x=-0.24` por 2.5 s deu ticks quase simetricos no
+  segmento principal (`raspi-v172`: `L=13`, `R=14`). Isso reforca que o robo pode
+  executar microdeslocamentos calibraveis, mas ainda sem wheel odom oficial.
+- Giro parado exige comando bem maior que os primeiros palpites: `angular.z=0.30`
+  e `1.80` nao moveram (`raspi-v170`/`v173`); `angular.z=2.40` iniciou movimento;
+  `angular.z=3.00` por 0.7 s foi o melhor baseline curto (`raspi-v175`, ticks
+  `L=3`, `R=4` no segmento).
+- Uma primeira abertura do Kinect pode falhar apos longo idle (`raspi-v161`:
+  `Failed to open Kinect device`). Para baterias futuras, fazer prewarm/retry do
+  Kinect antes de contar o primeiro run como evidencia.
+
 
 ## Publicacao de `/cmd_vel` em testes curtos
 
