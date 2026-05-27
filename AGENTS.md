@@ -112,7 +112,8 @@ Talus-Droid e a base pratica do TCC para um robo de servico/domestico com:
 ## TCC / Trello
 
 - Fonte da verdade para tarefas do TCC2: Trello board `TCC2`.
-- Contexto operacional versionado: `/home/felip/repos/TCC-KANBAN.md`.
+- Contexto operacional versionado: `/home/felip/repos/TCC-KANBAN.md`, mantido como
+  registro de migracao/runbook. O estado vivo vem do Trello.
 - Edicoes vivas de cards devem usar o MCP `trello` no OpenCode com apoio da skill `trello-tcc`.
 - `/trello-sync` apenas exporta cache read-only para `/home/felip/syncthing/vault/10 Projetos/TCC Talus-Droid/TCC2-Kanban.md`; nao edite esse cache como fonte primaria.
 - Novas pendencias de teste/monografia encontradas neste repo devem virar cards Trello quando forem relevantes para planejamento.

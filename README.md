@@ -66,7 +66,7 @@ O gerenciamento de tarefas do TCC2 migrou oficialmente para o **Trello** como *S
 
 Para criar, mover ou atualizar tarefas, use o MCP `trello` no OpenCode com apoio da skill `trello-tcc`. Para sincronizar o cache do Trello para o Obsidian localmente, utilize `/trello-sync`; ele atualiza o Markdown no vault, mas não é o caminho de edição.
 
-Contexto operacional versionado: `/home/felip/repos/TCC-KANBAN.md`.
+Contexto operacional versionado: `/home/felip/repos/TCC-KANBAN.md`. Esse arquivo e historico/runbook; o estado atual deve ser lido no Trello ou no cache gerado em `/home/felip/syncthing/vault/10 Projetos/TCC Talus-Droid/TCC2-Kanban.md`.
 
 ## Documentacao de testes
 
