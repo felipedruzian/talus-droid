@@ -1,0 +1,7 @@
+{
+  "name": "DRV8833 breakout",
+  "author": "Talus-Droid",
+  "pins": [
+    "VM", "GND", "AIN1", "AIN2", "BIN1", "BIN2", "SLEEP", "AOUT1", "AOUT2", "BOUT1", "BOUT2"
+  ]
+}

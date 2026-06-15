@@ -1,0 +1,5 @@
+{
+  "name": "Hall A3144 module",
+  "author": "Talus-Droid",
+  "pins": ["VCC", "GND", "OUT"]
+}

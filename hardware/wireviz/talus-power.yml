@@ -1,0 +1,263 @@
+metadata:
+  title: Talus-Droid internal power harness draft
+  pn: TALUS-DROID-POWER-DRAFT
+  notes: >
+    Rascunho textual do circuito interno: packs, P1 de carga/servico,
+    fusivel, interruptores, bucks e saidas para o topo/protoboard.
+    Nao representa layout fisico final nem bitola definitiva.
+
+templates:
+  - &p1
+    type: P1 DC jack
+    subtype: female
+    pinlabels: [CENTER_PLUS, SLEEVE_GND]
+  - &buck4
+    type: Step-down module
+    pinlabels: [IN_PLUS, IN_GND, OUT_PLUS, OUT_GND]
+  - &single_red
+    gauge: 20 AWG
+    colors: [RD]
+    length: 0.15
+  - &single_black
+    gauge: 20 AWG
+    colors: [BK]
+    length: 0.15
+  - &pair_power
+    category: bundle
+    gauge: 20 AWG
+    colors: [RD, BK]
+    length: 0.25
+  - &pair_signal
+    category: bundle
+    gauge: 24 AWG
+    colors: [RD, BK]
+    length: 0.25
+
+connectors:
+  PACK_3S_MOT:
+    type: Li-ion pack 3S original
+    pinlabels: [PACK_PLUS, PACK_GND]
+  P1_MOT_CHARGE:
+    <<: *p1
+    notes: P1 femea original do robo; porta de carga/servico do pack 3S.
+  FUSE_MOT_10A:
+    type: Automotive blade fuse
+    subtype: 10 A
+    pinlabels: [IN, OUT]
+  SW_MOT:
+    type: Toggle/rocker switch
+    subtype: MOTORES
+    pinlabels: [IN, OUT]
+  BUCK_8V_MOT:
+    <<: *buck4
+    notes: Buck unico 8 V para VM da TB6612 das rodas e VM da TB6612 extra do aspirador.
+  BUCK_5V_MOT:
+    <<: *buck4
+    notes: Buck 5 V opcional para DRV8833/vassourinhas.
+  TOP_MOT_OUT:
+    type: Top connector - motor domain
+    pinlabels: [8V_MOT_PLUS, 5V_MOT_PLUS, GND_MOT]
+
+  PACK_3S2P_SYS:
+    type: Li-ion pack 3S2P with BMS
+    pinlabels: [BMS_PLUS, BMS_GND]
+  P1_SYS_CHARGE:
+    <<: *p1
+    notes: Nova P1 femea no chassi para carga/servico do pack 3S2P.
+  SW_SYS:
+    type: Toggle/rocker switch
+    subtype: SISTEMA
+    pinlabels: [IN, OUT]
+  FUTURE_FUSE_SYS_5A:
+    type: Future fuse placeholder
+    subtype: 5 A
+    pinlabels: [IN, OUT]
+    notes: Espaco reservado; ainda nao instalado no ramo 3S2P.
+  BUCK_5V_LOGIC:
+    <<: *buck4
+    notes: Arduino 5 V e VCC logico dos drivers.
+  BUCK_5V_PI:
+    <<: *buck4
+    notes: Raspberry Pi 5.1 V; manter separado do 5V_LOGIC_PLUS.
+  TEMP_KINECT_12V:
+    <<: *buck4
+    notes: Provisorio; buck comum nao e buck-boost e nao segura 12 V com pack abaixo de 12 V.
+  TOP_SYS_OUT:
+    type: Top connector - system domain
+    pinlabels: [5V_LOGIC_PLUS, 5V_PI_PLUS, KINECT_P1_PLUS, GND_SYS]
+
+  TOP_COMMON_GND:
+    type: Top GND join point
+    pinlabels: [GND_MOT, GND_SYS, GND_COM]
+    notes: Unir GND dos dominios antes de sinais Arduino -> drivers.
+
+cables:
+  W_3S_TO_P1:
+    <<: *pair_power
+    length: 0.1
+  W_3S_POS_TO_FUSE:
+    <<: *single_red
+    length: 0.05
+  W_FUSE_TO_SW:
+    <<: *single_red
+    length: 0.05
+  W_SW_TO_BUCK8:
+    <<: *single_red
+    length: 0.12
+  W_SW_TO_BUCK5M:
+    <<: *single_red
+    length: 0.12
+  W_3S_GND_TO_BUCK8:
+    <<: *single_black
+    length: 0.12
+  W_3S_GND_TO_BUCK5M:
+    <<: *single_black
+    length: 0.12
+  W_BUCK8_TO_TOP:
+    <<: *pair_power
+  W_BUCK5M_TO_TOP:
+    <<: *pair_signal
+
+  W_3S2P_TO_P1:
+    <<: *pair_power
+    length: 0.1
+  W_SYS_POS_TO_SW:
+    <<: *single_red
+    length: 0.08
+  W_SW_TO_LOGIC:
+    <<: *single_red
+    length: 0.15
+  W_SW_TO_PI:
+    <<: *single_red
+    length: 0.15
+  W_SW_TO_KINECT:
+    <<: *single_red
+    length: 0.15
+  W_SYS_GND_TO_LOGIC:
+    <<: *single_black
+    length: 0.15
+  W_SYS_GND_TO_PI:
+    <<: *single_black
+    length: 0.15
+  W_SYS_GND_TO_KINECT:
+    <<: *single_black
+    length: 0.15
+  W_BUCK_LOGIC_TO_TOP:
+    <<: *pair_signal
+  W_BUCK_PI_TO_TOP:
+    <<: *pair_power
+  W_KINECT_TO_TOP:
+    <<: *pair_power
+  W_GND_MOT_TO_JOIN:
+    <<: *single_black
+    length: 0.05
+  W_GND_SYS_TO_JOIN:
+    <<: *single_black
+    length: 0.05
+
+connections:
+  # Pack 3S original in parallel with the original P1 charge/service jack.
+  -
+    - PACK_3S_MOT: [1, 2]
+    - W_3S_TO_P1: [1, 2]
+    - P1_MOT_CHARGE: [1, 2]
+
+  # Motor positive use branch: pack/P1 node -> fuse -> switch -> buck inputs.
+  -
+    - PACK_3S_MOT: 1
+    - W_3S_POS_TO_FUSE: 1
+    - FUSE_MOT_10A: 1
+  -
+    - FUSE_MOT_10A: 2
+    - W_FUSE_TO_SW: 1
+    - SW_MOT: 1
+  -
+    - SW_MOT: 2
+    - W_SW_TO_BUCK8: 1
+    - BUCK_8V_MOT: 1
+  -
+    - SW_MOT: 2
+    - W_SW_TO_BUCK5M: 1
+    - BUCK_5V_MOT: 1
+
+  # Motor ground to motor bucks.
+  -
+    - PACK_3S_MOT: 2
+    - W_3S_GND_TO_BUCK8: 1
+    - BUCK_8V_MOT: 2
+  -
+    - PACK_3S_MOT: 2
+    - W_3S_GND_TO_BUCK5M: 1
+    - BUCK_5V_MOT: 2
+
+  # Converted motor-domain outputs to top.
+  -
+    - BUCK_8V_MOT: [3, 4]
+    - W_BUCK8_TO_TOP: [1, 2]
+    - TOP_MOT_OUT: [1, 3]
+  -
+    - BUCK_5V_MOT: [3, 4]
+    - W_BUCK5M_TO_TOP: [1, 2]
+    - TOP_MOT_OUT: [2, 3]
+
+  # Pack 3S2P/BMS output in parallel with new P1 charge/service jack.
+  -
+    - PACK_3S2P_SYS: [1, 2]
+    - W_3S2P_TO_P1: [1, 2]
+    - P1_SYS_CHARGE: [1, 2]
+
+  # System positive use branch. Future fuse placeholder is documented but not inserted yet.
+  -
+    - PACK_3S2P_SYS: 1
+    - W_SYS_POS_TO_SW: 1
+    - SW_SYS: 1
+  -
+    - SW_SYS: 2
+    - W_SW_TO_LOGIC: 1
+    - BUCK_5V_LOGIC: 1
+  -
+    - SW_SYS: 2
+    - W_SW_TO_PI: 1
+    - BUCK_5V_PI: 1
+  -
+    - SW_SYS: 2
+    - W_SW_TO_KINECT: 1
+    - TEMP_KINECT_12V: 1
+
+  # System ground to system bucks.
+  -
+    - PACK_3S2P_SYS: 2
+    - W_SYS_GND_TO_LOGIC: 1
+    - BUCK_5V_LOGIC: 2
+  -
+    - PACK_3S2P_SYS: 2
+    - W_SYS_GND_TO_PI: 1
+    - BUCK_5V_PI: 2
+  -
+    - PACK_3S2P_SYS: 2
+    - W_SYS_GND_TO_KINECT: 1
+    - TEMP_KINECT_12V: 2
+
+  # Converted system-domain outputs to top.
+  -
+    - BUCK_5V_LOGIC: [3, 4]
+    - W_BUCK_LOGIC_TO_TOP: [1, 2]
+    - TOP_SYS_OUT: [1, 4]
+  -
+    - BUCK_5V_PI: [3, 4]
+    - W_BUCK_PI_TO_TOP: [1, 2]
+    - TOP_SYS_OUT: [2, 4]
+  -
+    - TEMP_KINECT_12V: [3, 4]
+    - W_KINECT_TO_TOP: [1, 2]
+    - TOP_SYS_OUT: [3, 4]
+
+  # Common ground join on the top/protoboard side.
+  -
+    - TOP_MOT_OUT: 3
+    - W_GND_MOT_TO_JOIN: 1
+    - TOP_COMMON_GND: 1
+  -
+    - TOP_SYS_OUT: 4
+    - W_GND_SYS_TO_JOIN: 1
+    - TOP_COMMON_GND: 2

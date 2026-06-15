@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "author": "Talus-Droid",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "wokwi-arduino-nano", "id": "nano", "top": 0, "left": 0, "attrs": {} },
+    { "type": "wokwi-mpu6050", "id": "imu", "top": -140, "left": 360, "attrs": {} },
+    { "type": "wokwi-buzzer", "id": "buzzer", "top": 250, "left": 360, "attrs": { "volume": "0.1" } },
+
+    { "type": "chip-tb6612", "id": "tbWheels", "top": 30, "left": 520, "attrs": { "label": "TB6612 rodas" } },
+    { "type": "chip-tb6612", "id": "tbVacuum", "top": 250, "left": 520, "attrs": { "label": "TB6612 aspirador (inativo TCC)" } },
+    { "type": "chip-drv8833", "id": "drvBrush", "top": 450, "left": 520, "attrs": { "label": "DRV8833 vassourinhas" } },
+
+    { "type": "chip-hall-a3144", "id": "hallL", "top": -130, "left": -280, "attrs": { "label": "Hall L" } },
+    { "type": "chip-hall-a3144", "id": "hallR", "top": 10, "left": -280, "attrs": { "label": "Hall R" } },
+
+    { "type": "chip-dc-motor", "id": "motorL", "top": 0, "left": 850, "attrs": { "label": "Roda L" } },
+    { "type": "chip-dc-motor", "id": "motorR", "top": 140, "left": 850, "attrs": { "label": "Roda R" } },
+    { "type": "chip-dc-motor", "id": "vacuum", "top": 300, "left": 850, "attrs": { "label": "Aspirador 8V" } },
+    { "type": "chip-dc-motor", "id": "brushL", "top": 450, "left": 850, "attrs": { "label": "Vassoura L" } },
+    { "type": "chip-dc-motor", "id": "brushR", "top": 570, "left": 850, "attrs": { "label": "Vassoura R" } },
+
+    { "type": "chip-power-rail", "id": "pwr8", "top": -250, "left": 520, "attrs": { "label": "8V_MOT+ / GND_COM" } },
+    { "type": "chip-power-rail", "id": "pwr5logic", "top": -250, "left": 120, "attrs": { "label": "5V_LOGIC+ / GND_COM" } },
+    { "type": "chip-power-rail", "id": "pwr5mot", "top": 570, "left": 520, "attrs": { "label": "5V_MOT+ / GND_COM" } },
+
+    { "type": "wokwi-text", "id": "note1", "top": -310, "left": -260, "attrs": { "text": "Topo/protoboard: unir GNDs; nao unir positivos dos bucks" } },
+    { "type": "wokwi-text", "id": "note2", "top": 670, "left": 520, "attrs": { "text": "Aspirador/vassourinhas: previstos; testes TCC focam rodas + sensores" } }
+  ],
+  "connections": [
+    [ "pwr5logic:VOUT", "nano:5V", "red", [] ],
+    [ "pwr5logic:GND", "nano:GND.2", "black", [] ],
+
+    [ "nano:A4", "imu:SDA", "green", [] ],
+    [ "nano:A5", "imu:SCL", "blue", [] ],
+    [ "pwr5logic:VOUT", "imu:VCC", "red", [] ],
+    [ "pwr5logic:GND", "imu:GND", "black", [] ],
+
+    [ "hallL:OUT", "nano:2", "green", [] ],
+    [ "hallR:OUT", "nano:3", "green", [] ],
+    [ "pwr5logic:VOUT", "hallL:VCC", "red", [] ],
+    [ "pwr5logic:GND", "hallL:GND", "black", [] ],
+    [ "pwr5logic:VOUT", "hallR:VCC", "red", [] ],
+    [ "pwr5logic:GND", "hallR:GND", "black", [] ],
+
+    [ "nano:11", "buzzer:1", "orange", [] ],
+    [ "pwr5logic:GND", "buzzer:2", "black", [] ],
+
+    [ "nano:4", "tbWheels:STBY", "yellow", [] ],
+    [ "nano:5", "tbWheels:PWMA", "yellow", [] ],
+    [ "nano:6", "tbWheels:PWMB", "yellow", [] ],
+    [ "nano:7", "tbWheels:AIN1", "yellow", [] ],
+    [ "nano:8", "tbWheels:AIN2", "yellow", [] ],
+    [ "nano:9", "tbWheels:BIN1", "yellow", [] ],
+    [ "nano:10", "tbWheels:BIN2", "yellow", [] ],
+    [ "pwr8:VOUT", "tbWheels:VM", "orange", [] ],
+    [ "pwr5logic:VOUT", "tbWheels:VCC", "red", [] ],
+    [ "pwr8:GND", "tbWheels:GND", "black", [] ],
+    [ "tbWheels:AO1", "motorL:P1", "orange", [] ],
+    [ "tbWheels:AO2", "motorL:P2", "orange", [] ],
+    [ "tbWheels:BO1", "motorR:P1", "orange", [] ],
+    [ "tbWheels:BO2", "motorR:P2", "orange", [] ],
+
+    [ "pwr8:VOUT", "tbVacuum:VM", "orange", [] ],
+    [ "pwr5logic:VOUT", "tbVacuum:VCC", "red", [] ],
+    [ "pwr8:GND", "tbVacuum:GND", "black", [] ],
+    [ "nano:12", "tbVacuum:PWMA", "gray", [] ],
+    [ "tbVacuum:AO1", "vacuum:P1", "orange", [] ],
+    [ "tbVacuum:AO2", "vacuum:P2", "orange", [] ],
+
+    [ "pwr5mot:VOUT", "drvBrush:VM", "red", [] ],
+    [ "pwr5logic:GND", "drvBrush:GND", "black", [] ],
+    [ "nano:13", "drvBrush:AIN1", "gray", [] ],
+    [ "pwr5logic:GND", "drvBrush:AIN2", "black", [] ],
+    [ "nano:A3", "drvBrush:BIN1", "gray", [] ],
+    [ "pwr5logic:GND", "drvBrush:BIN2", "black", [] ],
+    [ "drvBrush:AOUT1", "brushL:P1", "red", [] ],
+    [ "drvBrush:AOUT2", "brushL:P2", "red", [] ],
+    [ "drvBrush:BOUT1", "brushR:P1", "red", [] ],
+    [ "drvBrush:BOUT2", "brushR:P2", "red", [] ],
+
+    [ "pwr8:GND", "pwr5logic:GND", "black", [] ],
+    [ "pwr5mot:GND", "pwr5logic:GND", "black", [] ]
+  ]
+}

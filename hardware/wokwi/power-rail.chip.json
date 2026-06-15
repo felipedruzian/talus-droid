@@ -1,0 +1,5 @@
+{
+  "name": "Power rail placeholder",
+  "author": "Talus-Droid",
+  "pins": ["VOUT", "GND"]
+}

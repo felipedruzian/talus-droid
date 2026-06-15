@@ -1,0 +1,5 @@
+{
+  "name": "DC motor placeholder",
+  "author": "Talus-Droid",
+  "pins": ["P1", "P2"]
+}

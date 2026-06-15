@@ -1,0 +1,7 @@
+{
+  "name": "TB6612FNG breakout",
+  "author": "Talus-Droid",
+  "pins": [
+    "VM", "VCC", "GND", "STBY", "PWMA", "PWMB", "AIN1", "AIN2", "BIN1", "BIN2", "AO1", "AO2", "BO1", "BO2"
+  ]
+}
