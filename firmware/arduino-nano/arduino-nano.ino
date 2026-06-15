@@ -27,7 +27,7 @@ const int HALL_L = 2;
 const int HALL_R = 3;
 
 const bool INVERT_LEFT_MOTOR = false;
-const bool INVERT_RIGHT_MOTOR = true;
+const bool INVERT_RIGHT_MOTOR = false;
 
 const uint8_t MPU6050_ADDR = 0x68;
 const uint8_t MPU6050_WHO_AM_I = 0x75;

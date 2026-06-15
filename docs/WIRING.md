@@ -24,7 +24,7 @@ Fonte unica de verdade das ligacoes atuais da base.
 ## Observacoes
 
 - O buzzer atual esta ligado direto em `D11` e `GND`.
-- O firmware atual aplica inversao logica no motor direito para alinhar o sentido global do movimento.
+- O firmware atual nao aplica inversao logica fixa nos motores; se uma roda girar ao contrario, corrigir pela fiação do motor na TB6612 ou atualizar explicitamente as flags `INVERT_*_MOTOR` apos teste suspenso.
 - O encoder direito respondeu nos testes iniciais; o esquerdo ainda precisa de revisao fisica.
 - O frame da IMU no ROS e `imu_link`.
 - O frame base esperado no ROS e `base_link`.
