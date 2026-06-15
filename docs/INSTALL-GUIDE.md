@@ -301,10 +301,14 @@ export TALUS_APPROX_SYNC_MAX_INTERVAL=0.01
 Arquivos:
 
 - `systemd/talus-bringup.service`
+- `systemd/talus-teleop.service`
 - `systemd/talus-bringup.env`
+- `udev/99-talus-teleop.rules`
 - `scripts/install-systemd-service`
 
-O template atual evita depender de rede no boot e usa `TALUS_DEVICE_SETTLE_SECS` para esperar a enumeracao inicial de USB antes da deteccao automatica de joystick/Kinect.
+O `talus-bringup.service` sobe o perfil operacional principal (`floor_test`) com base serial, IMU, TFs e Kinect. O teleop fica separado em `talus-teleop.service` para evitar duplicatas e permitir hotplug: quando um controle aparece como `/dev/input/js*`, a regra `udev/99-talus-teleop.rules` pede ao systemd para iniciar o serviço de teleop.
+
+Por padrao, `systemd/talus-bringup.env` deixa `TALUS_ENABLE_TELEOP=false` no bringup principal. O `talus-teleop.service` sobrescreve essa variavel para `auto` e executa `scripts/talus-up teleop`, que sobe apenas `joy_node` e `teleop_twist_joy`. O controle manual continua exigindo o botao de habilitacao configurado em `src/talus_bringup/config/teleop_twist_joy.yaml`.
 
 Instalar:
 
@@ -317,7 +321,17 @@ Ativar/desativar:
 
 ```bash
 sudo systemctl enable talus-bringup.service
+sudo systemctl enable talus-teleop.service
 sudo systemctl disable talus-bringup.service
+sudo systemctl disable talus-teleop.service
+```
+
+Validar hotplug do joystick:
+
+```bash
+ls /dev/input/js*
+systemctl status talus-teleop.service --no-pager
+ros2 topic echo --once /joy
 ```
 
 ### IMU filtrada

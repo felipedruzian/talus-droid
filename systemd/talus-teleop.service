@@ -1,0 +1,22 @@
+[Unit]
+Description=Talus-Droid joystick teleop
+Documentation=file:/home/felip/talus-droid/docs/INSTALL-GUIDE.md
+After=talus-bringup.service
+Wants=talus-bringup.service
+ConditionPathExistsGlob=/dev/input/js*
+
+[Service]
+Type=simple
+User=felip
+WorkingDirectory=/home/felip/talus-droid
+EnvironmentFile=/home/felip/talus-droid/systemd/talus-bringup.env
+Environment=PYTHONUNBUFFERED=1
+Environment=TALUS_ENABLE_TELEOP=auto
+ExecStart=/usr/bin/env TALUS_ENABLE_TELEOP=auto TALUS_ENABLE_KINECT=false /home/felip/talus-droid/scripts/talus-up teleop
+Restart=on-failure
+RestartSec=2
+KillSignal=SIGINT
+TimeoutStopSec=10
+
+[Install]
+WantedBy=multi-user.target

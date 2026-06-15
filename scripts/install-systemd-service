@@ -2,20 +2,36 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-SERVICE_SOURCE="${ROOT_DIR}/systemd/talus-bringup.service"
-SERVICE_TARGET="/etc/systemd/system/talus-bringup.service"
+BRINGUP_SERVICE_SOURCE="${ROOT_DIR}/systemd/talus-bringup.service"
+BRINGUP_SERVICE_TARGET="/etc/systemd/system/talus-bringup.service"
+TELEOP_SERVICE_SOURCE="${ROOT_DIR}/systemd/talus-teleop.service"
+TELEOP_SERVICE_TARGET="/etc/systemd/system/talus-teleop.service"
+TELEOP_UDEV_SOURCE="${ROOT_DIR}/udev/99-talus-teleop.rules"
+TELEOP_UDEV_TARGET="/etc/udev/rules.d/99-talus-teleop.rules"
 
-sudo cp "${SERVICE_SOURCE}" "${SERVICE_TARGET}"
+sudo cp "${BRINGUP_SERVICE_SOURCE}" "${BRINGUP_SERVICE_TARGET}"
+sudo cp "${TELEOP_SERVICE_SOURCE}" "${TELEOP_SERVICE_TARGET}"
 sudo systemctl daemon-reload
+sudo cp "${TELEOP_UDEV_SOURCE}" "${TELEOP_UDEV_TARGET}"
+sudo udevadm control --reload-rules
 
 cat <<EOF
-Service installed at ${SERVICE_TARGET}
+Services installed at:
+  ${BRINGUP_SERVICE_TARGET}
+  ${TELEOP_SERVICE_TARGET}
+
+udev rule installed at:
+  ${TELEOP_UDEV_TARGET}
 
 Next steps:
   sudo systemctl enable talus-bringup.service
+  sudo systemctl enable talus-teleop.service
   sudo systemctl start talus-bringup.service
+  sudo systemctl start talus-teleop.service
   sudo systemctl status talus-bringup.service
+  sudo systemctl status talus-teleop.service
 
 To disable startup:
   sudo systemctl disable talus-bringup.service
+  sudo systemctl disable talus-teleop.service
 EOF

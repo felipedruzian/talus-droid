@@ -1,0 +1,4 @@
+# Start Talus-Droid teleop when a Linux joystick device appears.
+# The service itself still requires /dev/input/js* and teleop_twist_joy keeps
+# require_enable_button=true, so plugging a controller only arms manual control.
+ACTION=="add", SUBSYSTEM=="input", KERNEL=="js[0-9]*", TAG+="systemd", ENV{SYSTEMD_WANTS}+="talus-teleop.service"

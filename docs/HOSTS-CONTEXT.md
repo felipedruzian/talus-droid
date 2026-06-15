@@ -123,9 +123,10 @@ Checkpoint em 2026-05-14: a frente `kinect-validation` foi encerrada como bloque
 - o perfil principal para testes de chao e `floor_test`
 - o perfil `odom_test` passa a ser o smoke test headless de odometria visual
 - o startup opt-in fica modelado por `~/talus-droid/systemd/talus-bringup.service`
+- o teleop por joystick fica separado em `~/talus-droid/systemd/talus-teleop.service`, acionado no hotplug por `~/talus-droid/udev/99-talus-teleop.rules` quando aparece `/dev/input/js*`
 - o arquivo de toggles do service fica em `~/talus-droid/systemd/talus-bringup.env`
 - o service atual no `raspi` injeta `ROS_DOMAIN_ID=42` e `RMW_IMPLEMENTATION=rmw_cyclonedds_cpp` via `talus-bringup.env`
-- o service foi observado ativo em `floor_test`, com `enable_kinect=true` e `enable_teleop=false`
+- o bringup principal deve ficar ativo em `floor_test`, com `enable_kinect=true` e `enable_teleop=false`; se o controle estiver ligado, `talus-teleop.service` sobe `joy_node` e `teleop_twist_joy` separadamente
 - o sketch oficial do Nano fica em `~/talus-droid/firmware/arduino-nano/arduino-nano.ino`
 - o contrato serial alvo atual entre Pi e Nano e:
   - `PING`
