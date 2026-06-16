@@ -435,6 +435,76 @@ O preflight e usado de duas formas:
 6. Considerar camadas superiores apenas com estabilidade repetivel, idealmente
    `10/10 PASS` e no minimo `>= 8/10 PASS` para investigacao controlada.
 
+## Pos-processamento, visualizacao e figuras
+
+Depois de uma bateria de testes, separar claramente coleta, analise, visualizacao
+e publicacao:
+
+```text
+raspi:/home/felip/talus-droid/artifacts/testlogs
+  -> talus:/home/felip/repos/talus-droid/artifacts/testlogs
+  -> aiquitude:/home/felip/repos/talus-droid/artifacts/testlogs
+  -> aiquitude:/home/felip/repos/talus-droid/artifacts/figures
+  -> talus:/home/felip/repos/tcc-monografia/figuras
+```
+
+Papeis:
+
+- `raspi`: coleta real com hardware. Nao usar como lugar principal para analise
+  longa, figuras finais ou commits.
+- `talus`: repositorio canonico, relatorios, scripts versionados, revisao de
+  diff e commits. Artefatos brutos entram por `rsync`, nao por Git.
+- `aiquitude`: host GUI para abrir DBs, PlotJuggler, RViz/rqt quando necessario,
+  e gerar/revisar figuras. O checkout local e apoio operacional, nao fonte
+  silenciosa de verdade.
+- `tcc-monografia`: publicacao final. Recebe copias das figuras aprovadas em
+  `figuras/`; o LaTeX nao deve referenciar caminhos de `talus-droid`.
+
+Scripts reutilizaveis de pos-processamento devem ficar versionados fora de
+`artifacts/`. O fluxo atual de figuras fica em:
+
+```text
+scripts/analysis/figures/generate_vo_floor_figures.py
+scripts/analysis/figures/figure_style_unipampa.py
+scripts/analysis/figures/presets/<data-frente>.json
+```
+
+Diretorios datados em `artifacts/figures/<data-frente>/` sao saida de execucao:
+PNG/PDF/SVG, CSVs derivados, tabelas e README do lote. Eles podem conter helpers
+historicos de uma rodada, mas nao devem ser a unica copia do metodo usado para
+gerar figuras reaproveitaveis.
+
+O fluxo de geracao de figuras deve ter dois passos distintos:
+
+1. gerar a saida tecnica em `talus-droid/artifacts/figures/<data-frente>/`;
+2. exportar explicitamente apenas as figuras aprovadas para
+   `tcc-monografia/figuras/`, mantendo nomes estaveis usados no LaTeX.
+
+Para comparacao visual no `aiquitude`, nao usar `rsync` quando a intencao for
+preservar versoes anteriores no mesmo diretorio. Use o publisher versionado:
+
+```text
+scripts/analysis/figures/publish_figures_to_aiquitude.py
+```
+
+Ele consulta o destino por SSH e copia por SCP com sufixos estilo Windows:
+
+```text
+figura.png -> figura_(1).png -> figura_(2).png
+```
+
+Assim, o diretorio GUI no `aiquitude` pode manter a versao antiga, a primeira
+regeneracao e ajustes incrementais para comparacao lado a lado. Para espelhamento
+fiel de artefatos brutos entre hosts, continuar usando `rsync`.
+
+Para RTAB-Map, DBs como `rtabmap.db` devem ser abertos no `aiquitude` com
+`rtabmap-databaseViewer` em uma sessao grafica. Capturas de tela do viewer sao
+parte semi-manual do fluxo: enquadrar mapa/grafo/point cloud, esconder paineis de
+texto quando poluirem a figura, e colocar metricas como nos/features/qualidade em
+caption, tabela ou texto separado. Sempre deixar claro que trajetorias e mapas de
+VO/RTAB-Map sem referencia externa mostram consistencia/comportamento estimado,
+nao erro absoluto.
+
 ## Tratamento de artefatos antigos
 
 O padrao acima vale para os testes futuros. Para artefatos antigos, a politica

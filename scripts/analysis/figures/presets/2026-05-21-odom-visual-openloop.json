@@ -1,0 +1,112 @@
+{
+  "description": "Preset reprodutivel para as figuras VO/RTAB-Map e open-loop geradas a partir dos artefatos de 2026-05-21.",
+  "artifact_dir": "artifacts/figures/2026-05-21-odom-visual-openloop",
+  "output_dir": "artifacts/figures/2026-05-21-odom-visual-openloop",
+  "style": {
+    "font_family": "serif",
+    "font_size": 10,
+    "axis_label_size": 10,
+    "tick_label_size": 9,
+    "legend_font_size": 8.5,
+    "annotation_font_size": 8.5,
+    "line_width": 1.8,
+    "marker_size": 4,
+    "grid": true,
+    "grid_alpha": 0.25,
+    "dpi": 300,
+    "formats": ["png", "pdf", "svg"],
+    "internal_title": false,
+    "source_inside_image": false,
+    "notes_inside_image": false,
+    "figsize": {
+      "wide": [7.2, 4.0],
+      "standard": [6.4, 4.2],
+      "compact": [5.8, 3.6],
+      "tall": [6.4, 5.6],
+      "timeseries": [8.0, 6.2],
+      "diagram": [8.4, 4.8]
+    }
+  },
+  "figures": {
+    "trajectories": {
+      "enabled": true,
+      "output": "talus_vo_trajectories_xy_normalized",
+      "size": "wide",
+      "tum_dir": "tum_normalized",
+      "axis_equal": false,
+      "runs": [
+        {"file": "v166_static_drift.tum", "label": "v166 parado"},
+        {"file": "v157_forward_lin024_short.tum", "label": "v157 avanço curto"},
+        {"file": "v158_forward_lin024_segmented.tum", "label": "v158 segmentado"},
+        {"file": "v167_forward_lin024_short.tum", "label": "v167 reteste"},
+        {"file": "v168_forward_lin024_repeat.tum", "label": "v168 repetição"},
+        {"file": "v171_forward_lin024_prewarm_degraded.tum", "label": "v171 degradado"}
+      ]
+    },
+    "quality_summary": {
+      "enabled": true,
+      "output": "talus_vo_quality_summary",
+      "size": "wide",
+      "csv": "quality_summary.csv"
+    },
+    "cmd_odom_ticks": {
+      "enabled": true,
+      "output": "talus_cmd_odom_ticks_timeseries",
+      "size": "timeseries",
+      "runs": [
+        {"csv": "plotjuggler/v167_motion_odom_timeseries.csv", "label": "v167"},
+        {"csv": "plotjuggler/v168_motion_odom_timeseries.csv", "label": "v168"},
+        {"csv": "plotjuggler/v172_motoronly_timeseries.csv", "label": "v172 motor-only"}
+      ]
+    },
+    "motor_forward_deadband": {
+      "enabled": true,
+      "output": "talus_motor_forward_deadband_v151_v155",
+      "size": "standard",
+      "csv": "motor_deadband_v151_v155.csv",
+      "baseline_run": "v154"
+    },
+    "motor_spin_deadband": {
+      "enabled": true,
+      "output": "talus_motor_spin_deadband_v170_v175",
+      "size": "standard",
+      "csv": "spin_deadband_v170_v175.csv",
+      "baseline_run": "v175"
+    },
+    "motor_deadband_overview": {
+      "enabled": true,
+      "output": "talus_motor_deadband_overview_v151_v155_v170_v175",
+      "size": "wide",
+      "forward": {
+        "csv": "motor_deadband_v151_v155.csv",
+        "baseline_run": "v154"
+      },
+      "spin": {
+        "csv": "spin_deadband_v170_v175.csv",
+        "baseline_run": "v175"
+      }
+    },
+    "static_drift": {
+      "enabled": true,
+      "output": "talus_static_drift_v156_v166",
+      "size": "wide",
+      "tum_dir": "tum_normalized",
+      "runs": [
+        {"file": "v156_static_lighton.tum", "label": "v156 parado/luz"},
+        {"file": "v166_static_drift.tum", "label": "v166 controle parado"}
+      ]
+    },
+    "optimization_timeline": {
+      "enabled": true,
+      "output": "talus_vo_optimization_timeline",
+      "size": "wide",
+      "csv": "vo_optimization_timeline_metrics.csv",
+      "label_points": false
+    },
+    "pipeline": {
+      "enabled": true,
+      "output": "talus_pipeline_ros_rtabmap_openloop",
+      "size": "diagram"
+    }
+  }
+}

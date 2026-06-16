@@ -20,6 +20,47 @@ Use esta tabela para evitar confundir fonte canonica, runtime e artefatos:
 
 Regra operacional: comandos ROS que acessam hardware real rodam no `raspi` em `/home/felip/talus-droid`; documentacao e commits rodam no `talus` em `/home/felip/repos/talus-droid`. Como `artifacts/` e ignorado pelo Git, artefatos gerados no `raspi` devem ser sincronizados por `rsync` para o repo canonico sob `artifacts/testlogs/...` antes de qualquer analise, relatorio, fechamento de rodada ou troca de branch/worktree. Apos o sync, validar com `rsync -ani --delete` ate a comparacao sair vazia.
 
+### Fluxo canonico de artefatos, figuras e monografia
+
+Use esta regra curta para nao confundir os mesmos repositorios em hosts diferentes:
+
+```text
+raspi coleta -> talus organiza/versiona -> aiquitude visualiza/gera -> tcc-monografia publica
+```
+
+Fluxo recomendado:
+
+1. **Coleta real no `raspi`**: testes com hardware nascem em
+   `/home/felip/talus-droid/artifacts/testlogs/<data-frente>/<run>/`.
+   Este e o unico runtime oficial para Kinect, motores, IMU, Arduino e
+   RTAB-Map com sensor real.
+2. **Sync bruto para o `talus`**: copiar os run bundles por `rsync` para
+   `/home/felip/repos/talus-droid/artifacts/testlogs/...` e validar com
+   `rsync -ani --delete`. O `talus` e a referencia organizada para analise,
+   relatorios e commits, mas `artifacts/` continua fora do Git.
+3. **Metodo versionado no `talus-droid`**: scripts reutilizaveis de analise e
+   presets de figuras ficam em diretorios versionados, hoje em
+   `scripts/analysis/figures/` e `scripts/analysis/figures/presets/`, nao dentro
+   de um diretorio datado de `artifacts/figures/`.
+4. **Visualizacao e geracao no `aiquitude`**: o checkout local
+   `/home/felip/repos/talus-droid` no `aiquitude` deve receber codigo por Git e
+   artefatos por `rsync`. Por ter monitor/GUI, o `aiquitude` e o host preferido
+   para `rtabmap-databaseViewer`, `rtabmap-export`, `evo_traj`, PlotJuggler,
+   Matplotlib e revisao visual de PNG/PDF/SVG.
+5. **Saida tecnica de figuras**: figuras geradas ou revisadas ficam em
+   `/home/felip/repos/talus-droid/artifacts/figures/<data-frente>/` no host onde
+   foram produzidas, normalmente o `aiquitude`, e devem ser sincronizadas de
+   volta para o `talus` quando forem usadas em relatorios ou nova documentacao.
+6. **Publicacao na monografia**: somente as figuras aprovadas devem ser copiadas
+   explicitamente para `/home/felip/repos/tcc-monografia/figuras/`. O LaTeX nao
+   deve apontar para caminhos de `talus-droid`, pois isso quebra Overleaf e
+   revisoes fora do host local.
+
+Evite tratar o checkout do `aiquitude` como fonte silenciosa de verdade. Se um
+script, preset ou documento for criado la durante uma sessao GUI, ele deve ser
+trazido de volta ao fluxo normal de Git no `talus` antes de virar referencia
+para outros agentes.
+
 
 ## Nota de nomenclatura
 
@@ -40,6 +81,11 @@ Manter o nome atual por enquanto. Se a ambiguidade continuar atrapalhando, opcoe
 - papel: SSH, revisao, consumo remoto de topicos ROS e visualizacao
 - ROS 2 Jazzy instalado
 - `rviz2` e `rqt` disponiveis
+- stack de visualizacao/figuras observada: wrappers `rtabmap-databaseViewer`,
+  `rtabmap` e `rtabmap-export` em `~/.local/bin` apontando para
+  `~/.local/opt/rtabmap-jazzy`; `evo_*` em `~/.local/bin` apontando para
+  `~/apps/evo-venv`; PlotJuggler via pacote ROS 2 (`ros2 run plotjuggler
+  plotjuggler`)
 
 ### `talus`
 
