@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT_DIR="${TALUS_DROID_ROOT:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
+REPOS_FILE="${TALUS_DROID_REPOS_FILE:-${ROOT_DIR}/talus-droid.repos}"
+TARGET_DIR="${TALUS_KINECT_SOURCE_DIR:-${ROOT_DIR}/src/KinectV1-Ros2}"
+
+if [[ ! -f "${REPOS_FILE}" ]]; then
+  echo "Talus-Droid repositories file not found at ${REPOS_FILE}" >&2
+  exit 1
+fi
+
+EXPECTED_SHA="$(
+  awk '
+    $1 == "src/KinectV1-Ros2:" { in_kinect_repo = 1; next }
+    in_kinect_repo && $1 == "version:" { print $2; exit }
+  ' "${REPOS_FILE}"
+)"
+
+if [[ ! "${EXPECTED_SHA}" =~ ^[0-9a-f]{40}$ ]]; then
+  echo "Kinect source version in ${REPOS_FILE} is not a full commit SHA" >&2
+  exit 1
+fi
+
+if ! CHECKOUT_ROOT="$(git -C "${TARGET_DIR}" rev-parse --show-toplevel 2>/dev/null)"; then
+  echo "KinectV1-Ros2 checkout not found at ${TARGET_DIR}" >&2
+  exit 1
+fi
+
+if [[ "$(realpath "${TARGET_DIR}")" != "$(realpath "${CHECKOUT_ROOT}")" ]]; then
+  echo "KinectV1-Ros2 checkout not found at ${TARGET_DIR}" >&2
+  exit 1
+fi
+
+ACTUAL_SHA="$(git -C "${TARGET_DIR}" rev-parse HEAD)"
+
+if [[ "${ACTUAL_SHA}" != "${EXPECTED_SHA}" ]]; then
+  echo "Kinect source mismatch: expected ${EXPECTED_SHA}, found ${ACTUAL_SHA}" >&2
+  exit 1
+fi
+
+if [[ -n "$(git -C "${TARGET_DIR}" status --porcelain --untracked-files=all)" ]]; then
+  echo "Kinect source working tree is dirty at ${TARGET_DIR}" >&2
+  exit 1
+fi
+
+printf 'Kinect source OK: HEAD=%s\n' "${ACTUAL_SHA}"
