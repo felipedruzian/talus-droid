@@ -117,6 +117,8 @@ Manter o nome atual por enquanto. Se a ambiguidade continuar atrapalhando, opcoe
 - `/home/felip/talus-droid/install/setup.bash` no `raspi` expoe os pacotes validados do Kinect e da base
 - `/home/felip/repos/KinectV1-Ros2` no `talus` é o clone canônico para branches e commits do driver
 - `~/talus-droid/src/KinectV1-Ros2` no `raspi` é checkout real de build/runtime, não symlink nem fonte canônica de desenvolvimento
+- `talus-droid.repos` fixa o driver por SHA completo; `scripts/check-kinect-source`
+  valida o `HEAD` e a árvore limpa sem modificar o checkout
 
 Pacotes confirmados no overlay do `raspi`:
 

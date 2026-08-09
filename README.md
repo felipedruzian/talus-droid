@@ -66,6 +66,17 @@ O desenvolvimento do driver parte do clone canônico
 `/home/felip/repos/KinectV1-Ros2` no `talus`; o checkout interno do `raspi`
 serve exclusivamente ao build e à execução no robô.
 
+O manifesto fixa essa dependência por SHA completo. Para confirmar que o
+checkout de runtime está exatamente nesse commit e sem alterações locais:
+
+```bash
+cd ~/talus-droid
+./scripts/check-kinect-source
+```
+
+Esse verificador é somente leitura: divergências devem ser resolvidas no fork e
+no manifesto, sem aplicar transformações diretamente no runtime.
+
 ## Workflow e Kanban (TCC2)
 
 O gerenciamento de tarefas do TCC2 migrou oficialmente para o **Trello** como *Single Source of Truth*. O arquivo Kanban no Obsidian (`TCC2-Kanban.md`) atua apenas como cache de leitura passiva e registro histórico.

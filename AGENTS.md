@@ -36,6 +36,8 @@ Talus-Droid e a base pratica do TCC para um robo de servico/domestico com:
 - runtime oficial no `raspi`: `/home/felip/talus-droid`
 - clone canônico do fork Kinect no `talus`: `/home/felip/repos/KinectV1-Ros2`
 - `~/talus-droid/src/KinectV1-Ros2` no `raspi` e checkout real do fork, nao symlink
+- `talus-droid.repos` fixa o fork Kinect por SHA completo e
+  `scripts/check-kinect-source` valida o checkout de runtime sem alterá-lo
 - ROS 2 Jazzy, `rmw_cyclonedds_cpp` e `ROS_DOMAIN_ID=42` estao em uso
 - `talus_base` e pacote ROS 2 Python instalavel
 - `talus_bringup` concentra bring-up de base, IMU, Kinect, teleop e SLAM/VO
@@ -112,6 +114,8 @@ Talus-Droid e a base pratica do TCC para um robo de servico/domestico com:
   validação no `raspi`, fixar o commit resultante em `talus-droid.repos`.
 - `~/talus-droid/src/KinectV1-Ros2` no `raspi` é checkout de build/runtime, não
   clone canônico para desenvolvimento recorrente.
+- Não restaurar patches mutantes no runtime; toda correção pertence primeiro ao
+  fork e só entra no Talus-Droid pela atualização intencional do SHA fixado.
 - `.opencode/`, caches e artefatos locais de agentes/harnesses nao devem ser commitados.
 
 ## TCC / Trello

@@ -536,6 +536,18 @@ sudo apt install -y \
 ### Observação importante
 O upstream foi escrito para **ROS 2 Humble / Ubuntu 22.04**. Este guia documenta um **port/build validado localmente em Jazzy / Ubuntu 24.04**.
 
+O checkout é uma dependência externa declarada por SHA completo em
+`talus-droid.repos`. Depois de importar ou atualizar as dependências, confirme o
+estado antes do build:
+
+```bash
+cd ~/talus-droid
+./scripts/check-kinect-source
+```
+
+O comando apenas compara o `HEAD` e a árvore de trabalho com o manifesto; ele
+não altera arquivos do driver.
+
 ### Build limpo do workspace
 
 ```bash
@@ -703,21 +715,19 @@ ros2 topic hz /image_raw
 ros2 topic hz /depth/image_raw
 ```
 
-### Patch do fork do Kinect
+### Fonte versionada do fork do Kinect
 
-No `raspi`, o fork local `src/KinectV1-Ros2` pode receber a correcao versionada do repositorio principal para:
-
-- desligar a point cloud por CLI
-- alinhar os `frame_id` de RGB/depth com os frames opticos do bringup
-
-Aplicar:
+As correções para desligar a point cloud por CLI, alinhar os `frame_id` e
+processar eventos do `libfreenect` já pertencem ao fork versionado. O runtime do
+`raspi` deve usar exatamente o SHA registrado em `talus-droid.repos`, sem patches
+locais. Verifique antes de recompilar:
 
 ```bash
 cd ~/talus-droid
-./scripts/apply-kinect-patches
+./scripts/check-kinect-source
 ```
 
-Depois, recompilar os pacotes afetados:
+Depois, recompile os pacotes afetados:
 
 ```bash
 cd ~/talus-droid
