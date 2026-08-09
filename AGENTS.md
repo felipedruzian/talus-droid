@@ -34,7 +34,7 @@ Talus-Droid e a base pratica do TCC para um robo de servico/domestico com:
 
 - repo canonico no `talus`: `/home/felip/repos/talus-droid`
 - runtime oficial no `raspi`: `/home/felip/talus-droid`
-- `~/ros2_ws` no `raspi` e legado; nao usar para novos testes
+- clone canônico do fork Kinect no `talus`: `/home/felip/repos/KinectV1-Ros2`
 - `~/talus-droid/src/KinectV1-Ros2` no `raspi` e checkout real do fork, nao symlink
 - ROS 2 Jazzy, `rmw_cyclonedds_cpp` e `ROS_DOMAIN_ID=42` estao em uso
 - `talus_base` e pacote ROS 2 Python instalavel
@@ -107,6 +107,11 @@ Talus-Droid e a base pratica do TCC para um robo de servico/domestico com:
 - `origin` canonico: `git@github.com:felipedruzian/talus-droid.git`.
 - O `raspi` deve ser mantido em fast-forward a partir do remoto; evitar commits locais nele salvo emergencia operacional.
 - Worktrees isoladas devem ficar no `talus` em `/home/felip/repos/_worktrees/talus-droid/<slug>`; nao criar worktrees permanentes no runtime do `raspi`.
+- Mudanças do driver Kinect pertencem ao fork `/home/felip/repos/KinectV1-Ros2`,
+  com worktrees em `/home/felip/repos/_worktrees/KinectV1-Ros2/<slug>`; depois da
+  validação no `raspi`, fixar o commit resultante em `talus-droid.repos`.
+- `~/talus-droid/src/KinectV1-Ros2` no `raspi` é checkout de build/runtime, não
+  clone canônico para desenvolvimento recorrente.
 - `.opencode/`, caches e artefatos locais de agentes/harnesses nao devem ser commitados.
 
 ## TCC / Trello

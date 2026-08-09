@@ -13,9 +13,10 @@ Use esta tabela para evitar confundir fonte canonica, runtime e artefatos:
 | Host | Caminho | Papel | Observacao |
 |---|---|---|---|
 | `talus` | `/home/felip/repos/talus-droid` | repo canonico Git, documentacao, relatorios e analise | commits e PRs devem partir daqui; nao e runtime de hardware |
+| `talus` | `/home/felip/repos/KinectV1-Ros2` | clone canônico do fork do driver Kinect | branches e commits do driver partem daqui |
 | `raspi` | `/home/felip/talus-droid` | workspace oficial de execucao ROS/hardware | Kinect, Arduino, motores, IMU, joystick, RTAB-Map e artefatos nascem aqui |
-| `raspi` | `/home/felip/ros2_ws` | legado | nao usar para novos testes |
 | `talus` | `/home/felip/repos/_worktrees/talus-droid/<slug>` | worktrees opcionais para codigo/docs/config isolados | nao substitui o runtime do `raspi` |
+| `talus` | `/home/felip/repos/_worktrees/KinectV1-Ros2/<slug>` | worktrees do fork Kinect | nao substitui o checkout do driver no runtime |
 | `aiquitude` | `/home/felip/repos/talus-droid` quando existir checkout local | apoio com GUI, revisao e visualizacao | usar para `rqt`, RViz2, Foxglove/PlotJuggler quando necessario |
 
 Regra operacional: comandos ROS que acessam hardware real rodam no `raspi` em `/home/felip/talus-droid`; documentacao e commits rodam no `talus` em `/home/felip/repos/talus-droid`. Como `artifacts/` e ignorado pelo Git, artefatos gerados no `raspi` devem ser sincronizados por `rsync` para o repo canonico sob `artifacts/testlogs/...` antes de qualquer analise, relatorio, fechamento de rodada ou troca de branch/worktree. Apos o sync, validar com `rsync -ani --delete` ate a comparacao sair vazia.
@@ -113,9 +114,9 @@ Manter o nome atual por enquanto. Se a ambiguidade continuar atrapalhando, opcoe
   - `ROS_DOMAIN_ID=42`
   - `RMW_IMPLEMENTATION=rmw_cyclonedds_cpp`
 - esses exports ja foram adicionados aos `.bashrc` dos hosts
-- `~/ros2_ws` deve ser tratado apenas como legado
 - `/home/felip/talus-droid/install/setup.bash` no `raspi` expoe os pacotes validados do Kinect e da base
-- `~/talus-droid/src/KinectV1-Ros2` no `raspi` ja e copia real do repositorio, nao symlink
+- `/home/felip/repos/KinectV1-Ros2` no `talus` é o clone canônico para branches e commits do driver
+- `~/talus-droid/src/KinectV1-Ros2` no `raspi` é checkout real de build/runtime, não symlink nem fonte canônica de desenvolvimento
 
 Pacotes confirmados no overlay do `raspi`:
 
@@ -208,7 +209,9 @@ Checkpoint em 2026-05-14: a frente `kinect-validation` foi encerrada como bloque
   - `/camera_info`
 - o bringup atual privilegia `kinect_ros2_node` com point cloud desligada por patch/CLI; o modo modular ficou apenas experimental
 - o modo `modular` falhou em hardware real com `LIBUSB_ERROR_BUSY`, entao o caminho operacional atual e o driver unificado
-- o helper `scripts/apply-kinect-patches` e parte do fluxo de preparacao do fork no `raspi`
+- alterações do driver devem ser integradas no fork `KinectV1-Ros2`, validadas no
+  `raspi` e fixadas por SHA em `talus-droid.repos`; não manter patches exclusivos
+  no checkout de runtime
 - a frente `kinect-validation` foi fechada em 2026-05-10 apos correcao do GND incorreto; novas falhas Kinect devem ser tratadas como regressao ou nova hipotese, nao como bloqueio ja assumido
 - a matriz Kinect-only `raspi-v17-kinect-method-matrix` permanece como historico diagnostico, mas nao representa mais a causa operacional dominante apos a correcao do GND
 - o perfil `slam` nao deve ser tratado como bringup completo sozinho; a referencia operacional atual e subir `floor_test` e depois `slam`
