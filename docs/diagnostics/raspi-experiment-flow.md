@@ -29,7 +29,6 @@ canonico no `talus` sob `artifacts/testlogs/...`.
 
 - Workspace oficial no `raspi`: `/home/felip/talus-droid`.
 - Repo canonico no `talus`: `/home/felip/repos/talus-droid`.
-- `~/ros2_ws` no `raspi` e legado.
 - Evitar worktrees permanentes no `raspi`; o runtime de hardware deve continuar em
   `/home/felip/talus-droid`. Worktrees ficam no `talus` em
   `/home/felip/repos/_worktrees/talus-droid/<slug>` para desenvolvimento, docs e

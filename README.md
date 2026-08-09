@@ -14,9 +14,10 @@ O stack antigo de serial e teleop ja foi validado em hardware. Nesta branch, a b
 | Host | Caminho | Uso |
 |---|---|---|
 | `talus` | `/home/felip/repos/talus-droid` | repo canonico Git, documentacao, commits e analise |
+| `talus` | `/home/felip/repos/KinectV1-Ros2` | clone canônico do fork do driver Kinect |
 | `raspi` | `/home/felip/talus-droid` | runtime oficial ROS/hardware do robo |
-| `raspi` | `/home/felip/ros2_ws` | legado; nao usar para novos testes |
 | `talus` | `/home/felip/repos/_worktrees/talus-droid/<slug>` | worktrees opcionais para mudancas isoladas |
+| `talus` | `/home/felip/repos/_worktrees/KinectV1-Ros2/<slug>` | worktrees do fork do driver Kinect |
 
 Regra curta: teste de hardware roda no `raspi` em `/home/felip/talus-droid`; documentacao e commits ficam no `talus` em `/home/felip/repos/talus-droid`. Como `artifacts/` e ignorado pelo Git, todo fim de rodada deve sincronizar `raspi:/home/felip/talus-droid/artifacts/testlogs/...` para `/home/felip/repos/talus-droid/artifacts/testlogs/...` no `talus` com `rsync`, e validar com `rsync -ani --delete`.
 
@@ -59,6 +60,11 @@ Nota de checkpoint 2026-05-14: a frente `kinect-validation` foi encerrada como b
 │       └── arduino-nano.ino
 └── docs/
 ```
+
+`src/KinectV1-Ros2/` é um checkout externo declarado em `talus-droid.repos`.
+O desenvolvimento do driver parte do clone canônico
+`/home/felip/repos/KinectV1-Ros2` no `talus`; o checkout interno do `raspi`
+serve exclusivamente ao build e à execução no robô.
 
 ## Workflow e Kanban (TCC2)
 
@@ -253,7 +259,8 @@ O buzzer em `D11` usa uma tabela curta de status:
 
 ### Wiring
 
-As ligacoes atuais da base estao documentadas em [WIRING.md](/home/felip/repos/talus-droid/docs/WIRING.md).
+As ligações atuais da base e a alimentação planejada do Kinect estão documentadas
+em [WIRING.md](/home/felip/repos/talus-droid/hardware/WIRING.md).
 
 ## Kinect v1
 
@@ -369,7 +376,11 @@ Tópicos observados com o nó unificado:
 
 O bringup atual do robo usa por default o executavel `kinect_ros2_node` com a point cloud desligada para reduzir CPU e banda. O modo `modular` continua disponivel para experimentos, mas nao e o padrao.
 
-No `raspi`, o fork local do Kinect recebe essa correcao pelo helper [apply-kinect-patches](/home/felip/repos/talus-droid/scripts/apply-kinect-patches).
+O código do driver pertence ao fork separado `felipedruzian/KinectV1-Ros2`.
+Mudanças devem ser desenvolvidas nas worktrees desse fork no `talus`, validadas
+no `raspi` e, depois, fixadas por SHA em `talus-droid.repos`. O checkout
+`~/talus-droid/src/KinectV1-Ros2` no `raspi` é uma dependência de runtime, não a
+fonte canônica de desenvolvimento.
 
 ## Testes recomendados após subir os nós
 
@@ -437,7 +448,8 @@ command -v arduino-cli
 - pacote de bringup: `~/talus-droid/src/talus_bringup`
 - sketch do Arduino: `~/talus-droid/firmware/arduino-nano/arduino-nano.ino`
 - workspace ROS: `~/talus-droid`
-- repositório do Kinect ROS 2: `~/talus-droid/src/KinectV1-Ros2`
+- checkout de runtime do Kinect ROS 2: `~/talus-droid/src/KinectV1-Ros2`
+- clone canônico do fork no `talus`: `/home/felip/repos/KinectV1-Ros2`
 - `libfreenect`: `~/repos/libfreenect`
 
 ## Próximos passos

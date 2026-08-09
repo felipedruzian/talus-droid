@@ -2,9 +2,10 @@ metadata:
   title: Talus-Droid internal power harness draft
   pn: TALUS-DROID-POWER-DRAFT
   notes: >
-    Rascunho textual do circuito interno: packs, P1 de carga/servico,
-    fusivel, interruptores, bucks e saidas para o topo/protoboard.
-    Nao representa layout fisico final nem bitola definitiva.
+    Rascunho textual do circuito interno: packs, P1 de carga/serviço,
+    fusível, interruptores, bucks, buck-boost 12 V do Kinect e saídas para o
+    topo/protoboard. O adaptador AC do Kinect é exclusivo para bancada.
+    Não representa layout físico final nem bitola definitiva.
 
 templates:
   - &p1
@@ -13,6 +14,9 @@ templates:
     pinlabels: [CENTER_PLUS, SLEEVE_GND]
   - &buck4
     type: Step-down module
+    pinlabels: [IN_PLUS, IN_GND, OUT_PLUS, OUT_GND]
+  - &buck_boost4
+    type: Buck-boost converter
     pinlabels: [IN_PLUS, IN_GND, OUT_PLUS, OUT_GND]
   - &single_red
     gauge: 20 AWG
@@ -79,12 +83,12 @@ connectors:
   BUCK_5V_PI:
     <<: *buck4
     notes: Raspberry Pi 5.1 V; manter separado do 5V_LOGIC_PLUS.
-  TEMP_KINECT_12V:
-    <<: *buck4
-    notes: Provisorio; buck comum nao e buck-boost e nao segura 12 V com pack abaixo de 12 V.
+  BUCK_BOOST_12V_KINECT:
+    <<: *buck_boost4
+    notes: Saída regulada em 12 V para o Kinect no robô fechado; adaptador AC somente em bancada.
   TOP_SYS_OUT:
     type: Top connector - system domain
-    pinlabels: [5V_LOGIC_PLUS, 5V_PI_PLUS, KINECT_P1_PLUS, GND_SYS]
+    pinlabels: [5V_LOGIC_PLUS, 5V_PI_PLUS, KINECT_12V_PLUS, GND_SYS]
 
   TOP_COMMON_GND:
     type: Top GND join point
@@ -130,7 +134,7 @@ cables:
   W_SW_TO_PI:
     <<: *single_red
     length: 0.15
-  W_SW_TO_KINECT:
+  W_SW_TO_KINECT_CONVERTER:
     <<: *single_red
     length: 0.15
   W_SYS_GND_TO_LOGIC:
@@ -139,14 +143,14 @@ cables:
   W_SYS_GND_TO_PI:
     <<: *single_black
     length: 0.15
-  W_SYS_GND_TO_KINECT:
+  W_SYS_GND_TO_KINECT_CONVERTER:
     <<: *single_black
     length: 0.15
   W_BUCK_LOGIC_TO_TOP:
     <<: *pair_signal
   W_BUCK_PI_TO_TOP:
     <<: *pair_power
-  W_KINECT_TO_TOP:
+  W_KINECT_12V_TO_TOP:
     <<: *pair_power
   W_GND_MOT_TO_JOIN:
     <<: *single_black
@@ -221,8 +225,8 @@ connections:
     - BUCK_5V_PI: 1
   -
     - SW_SYS: 2
-    - W_SW_TO_KINECT: 1
-    - TEMP_KINECT_12V: 1
+    - W_SW_TO_KINECT_CONVERTER: 1
+    - BUCK_BOOST_12V_KINECT: 1
 
   # System ground to system bucks.
   -
@@ -235,8 +239,8 @@ connections:
     - BUCK_5V_PI: 2
   -
     - PACK_3S2P_SYS: 2
-    - W_SYS_GND_TO_KINECT: 1
-    - TEMP_KINECT_12V: 2
+    - W_SYS_GND_TO_KINECT_CONVERTER: 1
+    - BUCK_BOOST_12V_KINECT: 2
 
   # Converted system-domain outputs to top.
   -
@@ -248,8 +252,8 @@ connections:
     - W_BUCK_PI_TO_TOP: [1, 2]
     - TOP_SYS_OUT: [2, 4]
   -
-    - TEMP_KINECT_12V: [3, 4]
-    - W_KINECT_TO_TOP: [1, 2]
+    - BUCK_BOOST_12V_KINECT: [3, 4]
+    - W_KINECT_12V_TO_TOP: [1, 2]
     - TOP_SYS_OUT: [3, 4]
 
   # Common ground join on the top/protoboard side.
