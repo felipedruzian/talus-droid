@@ -77,13 +77,20 @@ cd ~/talus-droid
 Esse verificador é somente leitura: divergências devem ser resolvidas no fork e
 no manifesto, sem aplicar transformações diretamente no runtime.
 
-## Workflow e Kanban (TCC2)
+## Workflow e GitHub Projects (TCC2)
 
-O gerenciamento de tarefas do TCC2 migrou oficialmente para o **Trello** como *Single Source of Truth*. O arquivo Kanban no Obsidian (`TCC2-Kanban.md`) atua apenas como cache de leitura passiva e registro histórico.
+O [Project Talus-Droid](https://github.com/users/felipedruzian/projects/10) e as
+issues deste repositório são a fonte canônica das tarefas técnicas do TCC2. O
+[Project TCC Monografia](https://github.com/users/felipedruzian/projects/11)
+acompanha a frente acadêmica e pode vincular as dependências técnicas do robô.
 
-Para criar, mover ou atualizar tarefas, use o MCP `trello` no OpenCode com apoio da skill `trello-tcc`. Para sincronizar o cache do Trello para o Obsidian localmente, utilize `/trello-sync`; ele atualiza o Markdown no vault, mas não é o caminho de edição.
+O arquivo `/home/felip/repos/TCC-KANBAN.md` registra a migração anterior. O
+cache do Obsidian em `/home/felip/syncthing/vault/10 Projetos/TCC Talus-Droid/TCC2-Kanban.md`
+é um snapshot histórico imutável de 23/07/2026, não um backlog vivo.
 
-Contexto operacional versionado: `/home/felip/repos/TCC-KANBAN.md`. Esse arquivo e historico/runbook; o estado atual deve ser lido no Trello ou no cache gerado em `/home/felip/syncthing/vault/10 Projetos/TCC Talus-Droid/TCC2-Kanban.md`.
+Não use `/trello-sync` nem crie cards no Trello. Registre novas pendências
+técnicas como issues do Talus-Droid e pendências estritamente acadêmicas como
+issues do `tcc-monografia`.
 
 ## Documentacao de testes
 

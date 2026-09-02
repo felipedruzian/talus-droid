@@ -118,19 +118,27 @@ Talus-Droid e a base pratica do TCC para um robo de servico/domestico com:
   fork e só entra no Talus-Droid pela atualização intencional do SHA fixado.
 - `.opencode/`, caches e artefatos locais de agentes/harnesses nao devem ser commitados.
 
-## TCC / Trello
+## TCC / GitHub Projects
 
-- Fonte da verdade para tarefas do TCC2: Trello board `TCC2`.
-- Contexto operacional versionado: `/home/felip/repos/TCC-KANBAN.md`, mantido como
-  registro de migracao/runbook. O estado vivo vem do Trello.
-- Edicoes vivas de cards devem usar o MCP `trello` no OpenCode com apoio da skill `trello-tcc`.
-- `/trello-sync` apenas exporta cache read-only para `/home/felip/syncthing/vault/10 Projetos/TCC Talus-Droid/TCC2-Kanban.md`; nao edite esse cache como fonte primaria.
-- Novas pendencias de teste/monografia encontradas neste repo devem virar cards Trello quando forem relevantes para planejamento.
+- A fonte canônica das tarefas técnicas do TCC2 é o
+  [Project Talus-Droid](https://github.com/users/felipedruzian/projects/10),
+  organizado a partir das issues deste repositório.
+- O [Project TCC Monografia](https://github.com/users/felipedruzian/projects/11)
+  acompanha a frente acadêmica e deve ser vinculado quando uma entrega depender
+  do trabalho técnico do robô.
+- `/home/felip/repos/TCC-KANBAN.md` permanece somente como registro histórico da
+  migração anterior.
+- O cache `/home/felip/syncthing/vault/10 Projetos/TCC Talus-Droid/TCC2-Kanban.md`
+  é um snapshot histórico imutável de 23/07/2026, não um backlog vivo.
+- Não usar `/trello-sync` nem criar cards no Trello. Novas pendências técnicas
+  devem virar issues neste repositório; pendências estritamente acadêmicas
+  pertencem ao repositório `tcc-monografia`.
 
 ## Skills e agentes
 
 - Para contexto TCC/Talus-Droid, usar a skill/subagente `tcc-context` antes de planejar frentes grandes.
-- Para Trello, usar a skill `trello-tcc`; nao editar o cache Obsidian como fonte primaria.
+- Para planejamento, consultar as issues e os GitHub Projects canônicos; não
+  editar o cache histórico do Obsidian como fonte primária.
 - Para debugging de falhas de VO/Kinect/base, seguir investigacao por evidencia e manter run bundles sincronizados.
 - Ao terminar testes ou trocar branch/worktree, registrar estado Git e sincronizar artefatos antes de concluir.
 

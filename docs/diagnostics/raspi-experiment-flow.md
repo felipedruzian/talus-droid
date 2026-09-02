@@ -517,12 +517,18 @@ Antes de mover, compactar ou apagar qualquer artefato:
 3. preservar as evidencias usadas para decisoes tecnicas;
 4. pedir confirmacao explicita.
 
-## Uso de Obsidian e Trello
+## Uso de Obsidian e GitHub Projects
 
-- Obsidian pode funcionar como caderno auxiliar e indice para monografia,
-  apontando para run-id, commit, relatorio versionado e artifact root.
-- Trello deve controlar tarefas e decisoes pendentes.
-- Nenhum dos dois deve ser fonte primaria dos dados brutos.
+- Obsidian pode funcionar como caderno auxiliar e índice para a monografia,
+  apontando para run-id, commit, relatório versionado e artifact root.
+- Issues do Talus-Droid e o
+  [Project técnico](https://github.com/users/felipedruzian/projects/10) devem
+  controlar tarefas e decisões pendentes; o
+  [Project acadêmico](https://github.com/users/felipedruzian/projects/11) recebe
+  os vínculos necessários para a monografia.
+- O cache Obsidian de 23/07/2026 é um snapshot histórico imutável, não um
+  backlog. Não usar `/trello-sync` nem criar cards no Trello.
+- Nenhuma dessas superfícies deve ser fonte primária dos dados brutos.
 
 ## Regra de bloqueio historica
 
